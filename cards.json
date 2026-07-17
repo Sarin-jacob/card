@@ -22,5 +22,17 @@
     "insideRightMessage": "I really appreciate all your help on the project last week. You are an absolute lifesaver! We couldn't have cleared the deadline without your efforts.",
     "senderName": "Sarin",
     "accentColor": "#8fd3f4"
+  },
+  {
+    "id": "than",
+    "coverTitle": "Deepest Thanks",
+    "coverSub": "A small token of appreciation 🌟",
+    "coverBg": "linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%)",
+    "insideLeftTitle": "Beyond Grateful 🤝",
+    "insideLeftMessage": "Thanks for always stepping up when it matters most.Thanks for always stepping up when it matters most.Thanks for always stepping up when it matters most.Thanks for always stepping up when it matters most.Thanks for always stepping up when it matters most.Thanks for always stepping up when it matters most.",
+    "insideRightTitle": "Thank You, Sam!",
+    "insideRightMessage": "I really appreciate all your help on the project last week.",
+    "senderName": "Sarin",
+    "accentColor": "#8fd3f4"
   }
 ]
