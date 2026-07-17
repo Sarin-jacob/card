@@ -15,12 +15,11 @@
         .preserve-3d { transform-style: preserve-3d; }
         .backface-hidden { backface-visibility: hidden; }
         
-        /* Dynamic Handwritten Font assignment */
         .font-handwritten {
             font-family: 'Caveat', cursive;
         }
 
-        /* Screen-specific inverse flips for the hidden inside flap face */
+        /* Responsive structural adjustments for inverted flap planes */
         @media (min-width: 768px) {
             .md-rotate-y-180 { transform: rotateY(180deg); }
         }
@@ -37,23 +36,22 @@
         <p class="text-slate-500">A valid invitation link is required to view this magic.</p>
     </div>
 
-    <!-- 3D Card Stage (Handles dual layout constraints natively) -->
-    <div id="card-stage" class="hidden w-full max-w-[340px] h-[580px] md:max-w-[700px] md:h-[460px] perspective-2000 relative">
+    <!-- 3D Card Stage Layout -->
+    <div id="card-stage" class="hidden w-full max-w-[340px] h-[560px] md:max-w-[700px] md:h-[460px] perspective-2000 relative">
         
         <!-- Base Inside Layer (Desktop: Right Side / Mobile: Bottom Side) -->
         <div id="inside-right" class="absolute top-1/2 left-0 w-full h-1/2 md:top-0 md:left-1/2 md:w-1/2 md:h-full bg-white p-6 md:p-8 flex flex-col justify-between rounded-b-2xl md:rounded-none md:rounded-r-2xl border-t md:border-t-0 md:border-l border-slate-100 shadow-inner select-none z-10">
-            <div class="h-5/6 flex flex-col justify-start overflow-hidden" id="fit-container-right">
-                <h2 id="text-inside-right-title" class="font-handwritten font-bold text-slate-800 leading-none mb-2"></h2>
-                <p id="text-inside-right-msg" class="font-handwritten text-slate-600 leading-tight font-medium overflow-hidden grow"></p>
+            <div class="h-[75%] overflow-hidden" id="fit-container-right">
+                <h2 id="text-inside-right-title" class="font-handwritten font-bold text-slate-800 leading-none mb-1.5"></h2>
+                <p id="text-inside-right-msg" class="font-handwritten text-slate-600 leading-tight font-medium"></p>
             </div>
-            <div class="flex justify-between items-end h-1/6">
-                <!-- Return / Close Trigger Option -->
-                <button onclick="closeCard()" class="text-xs font-sans uppercase tracking-widest text-slate-400 hover:text-slate-600 transition-colors cursor-pointer bg-slate-100 px-3 py-1.5 rounded-md font-bold">
-                    ← Close Card
+            <div class="flex justify-between items-end h-[20%]">
+                <button onclick="closeCard()" class="text-[10px] font-sans uppercase tracking-widest text-slate-400 hover:text-slate-600 transition-colors cursor-pointer bg-slate-100 px-2.5 py-1.5 rounded font-bold">
+                    ← Close
                 </button>
                 <div class="text-right">
-                    <p class="font-handwritten text-sm text-slate-400 leading-none">With Love,</p>
-                    <p id="text-sender" class="font-handwritten text-2xl font-bold text-slate-800 leading-none"></p>
+                    <p class="font-handwritten text-xs text-slate-400 leading-none">With Love,</p>
+                    <p id="text-sender" class="font-handwritten text-xl font-bold text-slate-800 leading-none mt-1"></p>
                 </div>
             </div>
         </div>
@@ -73,11 +71,11 @@
                 </div>
             </div>
 
-            <!-- Inside Left Face Layout (Desktop: Rotated Y / Mobile: Rotated X) -->
+            <!-- Inside Left Face Layout -->
             <div id="inside-left" class="absolute inset-0 backface-hidden mobile-rotate-x-180 md-rotate-y-180 bg-white p-6 md:p-8 flex flex-col justify-between rounded-t-2xl md:rounded-none md:rounded-l-2xl border-b md:border-b-0 md:border-r border-slate-100 select-none">
-                <div class="h-full flex flex-col justify-start overflow-hidden" id="fit-container-left">
-                    <h2 id="text-inside-left-title" class="font-handwritten font-bold text-slate-800 leading-none mb-2 border-b border-slate-100 pb-1"></h2>
-                    <p id="text-inside-left-msg" class="font-handwritten text-slate-500 leading-tight grow overflow-hidden"></p>
+                <div class="h-full overflow-hidden" id="fit-container-left">
+                    <h2 id="text-inside-left-title" class="font-handwritten font-bold text-slate-800 leading-none mb-1.5 border-b border-slate-100 pb-1"></h2>
+                    <p id="text-inside-left-msg" class="font-handwritten text-slate-500 leading-tight"></p>
                 </div>
             </div>
 
@@ -87,41 +85,46 @@
 
     <script>
         const cardFlap = document.getElementById('card-flap');
-
-        // Layout evaluation helper
         const getMobileStatus = () => window.innerWidth < 768;
 
         function openCard() {
             const isMobile = getMobileStatus();
-            // Mobile folds up (rotateX), desktop folds left (rotateY)
-            cardFlap.style.transform = isMobile ? 'rotateX(165deg)' : 'rotateY(-172deg)';
+            cardFlap.style.transform = isMobile ? 'rotateX(160deg)' : 'rotateY(-172deg)';
         }
 
         function closeCard() {
             cardFlap.style.transform = 'none';
         }
 
-        // Dynamic viewport text scale configuration filler engine
-        function adjustTextToFillContainer(containerId, titleId, msgId) {
+        // Precision Text Fitter Matrix
+        function fitText(containerId) {
             const container = document.getElementById(containerId);
-            const title = document.getElementById(titleId);
-            const msg = document.getElementById(msgId);
+            if (!container) return;
+
+            const title = container.querySelector('h2');
+            const msg = container.querySelector('p');
+            if (!title || !msg) return;
+
+            // Start with a healthy base font size (in pixels)
+            let currentSize = 26; 
+            const minSize = 13; // Don't let text completely shrink to unreadable scales
             
-            if (!container || !msg) return;
+            title.style.fontSize = (currentSize * 1.2) + 'px';
+            msg.style.fontSize = currentSize + 'px';
 
-            // Reset sizes to find default clean limits
-            title.style.fontSize = '2.2rem';
-            msg.style.fontSize = '1.8rem';
+            const maxAllowedHeight = container.clientHeight;
 
-            let currentSize = 1.8;
-            const absoluteFloor = 0.9;
-
-            // Iteratively scale down if the elements cause container layout scrolling
-            while (container.scrollHeight > container.clientHeight && currentSize > absoluteFloor) {
-                currentSize -= 0.05;
-                msg.style.fontSize = currentSize + 'rem';
-                title.style.fontSize = (currentSize * 1.2) + 'rem';
+            // Granular micro-calculation loop
+            while (container.scrollHeight > maxAllowedHeight && currentSize > minSize) {
+                currentSize -= 0.5;
+                msg.style.fontSize = currentSize + 'px';
+                title.style.fontSize = (currentSize * 1.25) + 'px';
             }
+        }
+
+        function scaleAllCardText() {
+            fitText('fit-container-left');
+            fitText('fit-container-right');
         }
 
         async function runCardEngine() {
@@ -146,11 +149,11 @@
                 if (activeCard) {
                     localStorage.setItem('unlockedCardId', activeCard.id);
 
-                    // Component configuration styling
+                    // Dynamic Styling assignments
                     document.body.style.backgroundColor = `${activeCard.accentColor}12`;
                     document.getElementById('cover-front').style.background = activeCard.coverBg;
 
-                    // Text assignments
+                    // Content injections
                     document.getElementById('text-cover-title').innerText = activeCard.coverTitle;
                     document.getElementById('text-cover-sub').innerText = activeCard.coverSub;
                     document.getElementById('text-inside-left-title').innerText = activeCard.insideLeftTitle;
@@ -161,12 +164,20 @@
 
                     cardStage.classList.remove('hidden');
 
-                    // Compute matching dimensions before triggering the opening action animation
-                    adjustTextToFillContainer('fit-container-left', 'text-inside-left-title', 'text-inside-left-msg');
-                    adjustTextToFillContainer('fit-container-right', 'text-inside-right-title', 'text-inside-right-msg');
-
-                    // Automated entry opening timeline sequence execution
-                    setTimeout(openCard, 800);
+                    // CRITICAL FIX: Ensure custom handwriting fonts are fully compiled 
+                    // by the rendering engine before execution measurements run.
+                    if (document.fonts) {
+                        document.fonts.ready.then(() => {
+                            scaleAllCardText();
+                            setTimeout(openCard, 800);
+                        });
+                    } else {
+                        // Fallback option for older browser architectures
+                        setTimeout(() => {
+                            scaleAllCardText();
+                            setTimeout(openCard, 400);
+                        }, 400);
+                    }
 
                 } else {
                     lockedView.classList.remove('hidden');
@@ -177,12 +188,8 @@
             }
         }
 
-        // Re-calculate font tracking limits instantly if orientation updates or window dimensions alter
-        window.addEventListener('resize', () => {
-            adjustTextToFillContainer('fit-container-left', 'text-inside-left-title', 'text-inside-left-msg');
-            adjustTextToFillContainer('fit-container-right', 'text-inside-right-title', 'text-inside-right-msg');
-        });
-
+        // Recalculate if viewport alters
+        window.addEventListener('resize', scaleAllCardText);
         window.addEventListener('DOMContentLoaded', runCardEngine);
     </script>
 </body>
