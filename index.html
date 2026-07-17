@@ -96,25 +96,21 @@
             cardFlap.style.transform = 'none';
         }
 
-        // Precision Text Fitter Matrix
         function fitText(containerId) {
             const container = document.getElementById(containerId);
             if (!container) return;
-
             const title = container.querySelector('h2');
             const msg = container.querySelector('p');
             if (!title || !msg) return;
 
-            // Start with a healthy base font size (in pixels)
             let currentSize = 26; 
-            const minSize = 13; // Don't let text completely shrink to unreadable scales
+            const minSize = 13; 
             
             title.style.fontSize = (currentSize * 1.2) + 'px';
             msg.style.fontSize = currentSize + 'px';
 
             const maxAllowedHeight = container.clientHeight;
 
-            // Granular micro-calculation loop
             while (container.scrollHeight > maxAllowedHeight && currentSize > minSize) {
                 currentSize -= 0.5;
                 msg.style.fontSize = currentSize + 'px';
@@ -127,68 +123,87 @@
             fitText('fit-container-right');
         }
 
+        // Helper function to safely decode Unicode/Emoji Base64 strings
+        function decodeBase64Card(str) {
+            try {
+                return JSON.parse(decodeURIComponent(atob(str).split('').map(function(c) {
+                    return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+                }).join('')));
+            } catch (e) {
+                return null;
+            }
+        }
+
         async function runCardEngine() {
             const lockedView = document.getElementById('locked-view');
             const cardStage = document.getElementById('card-stage');
 
             const urlParams = new URLSearchParams(window.location.search);
-            let targetId = urlParams.get('id') || localStorage.getItem('unlockedCardId');
+            const base64Data = urlParams.get('data');
+            const legacyId = urlParams.get('id');
+            
+            let activeCard = null;
 
-            if (!targetId) {
+            // Priority 1: Check if raw data configuration object is explicitly passed via URL
+            if (base64Data) {
+                activeCard = decodeBase64Card(base64Data);
+                if (activeCard) {
+                    localStorage.setItem('cachedCardData', JSON.stringify(activeCard));
+                }
+            } 
+            // Priority 2: Fall back to legacy cards.json parsing system if an explicit ID is passed
+            else if (legacyId) {
+                try {
+                    const response = await fetch('cards.json');
+                    if (response.ok) {
+                        const cards = await response.json();
+                        activeCard = cards.find(c => c.id === legacyId);
+                        if (activeCard) {
+                            localStorage.setItem('cachedCardData', JSON.stringify(activeCard));
+                        }
+                    }
+                } catch(e) { console.error("JSON fetch error", e); }
+            } 
+            // Priority 3: Fall back to localized persistence cache storage layer
+            else {
+                const cached = localStorage.getItem('cachedCardData');
+                if (cached) {
+                    activeCard = JSON.parse(cached);
+                }
+            }
+
+            // Fallback escape hatch if no configurations match up cleanly
+            if (!activeCard) {
                 lockedView.classList.remove('hidden');
                 return;
             }
 
-            try {
-                const response = await fetch('cards.json');
-                if (!response.ok) throw new Error('Data map processing error.');
-                
-                const cards = await response.json();
-                const activeCard = cards.find(c => c.id === targetId);
+            // Render Card Logic
+            document.body.style.backgroundColor = `${activeCard.accentColor}12`;
+            document.getElementById('cover-front').style.background = activeCard.coverBg;
+            document.getElementById('text-cover-title').innerText = activeCard.coverTitle;
+            document.getElementById('text-cover-sub').innerText = activeCard.coverSub;
+            document.getElementById('text-inside-left-title').innerText = activeCard.insideLeftTitle;
+            document.getElementById('text-inside-left-msg').innerText = activeCard.insideLeftMessage;
+            document.getElementById('text-inside-right-title').innerText = activeCard.insideRightTitle;
+            document.getElementById('text-inside-right-msg').innerText = activeCard.insideRightMessage;
+            document.getElementById('text-sender').innerText = activeCard.senderName;
 
-                if (activeCard) {
-                    localStorage.setItem('unlockedCardId', activeCard.id);
+            cardStage.classList.remove('hidden');
 
-                    // Dynamic Styling assignments
-                    document.body.style.backgroundColor = `${activeCard.accentColor}12`;
-                    document.getElementById('cover-front').style.background = activeCard.coverBg;
-
-                    // Content injections
-                    document.getElementById('text-cover-title').innerText = activeCard.coverTitle;
-                    document.getElementById('text-cover-sub').innerText = activeCard.coverSub;
-                    document.getElementById('text-inside-left-title').innerText = activeCard.insideLeftTitle;
-                    document.getElementById('text-inside-left-msg').innerText = activeCard.insideLeftMessage;
-                    document.getElementById('text-inside-right-title').innerText = activeCard.insideRightTitle;
-                    document.getElementById('text-inside-right-msg').innerText = activeCard.insideRightMessage;
-                    document.getElementById('text-sender').innerText = activeCard.senderName;
-
-                    cardStage.classList.remove('hidden');
-
-                    // CRITICAL FIX: Ensure custom handwriting fonts are fully compiled 
-                    // by the rendering engine before execution measurements run.
-                    if (document.fonts) {
-                        document.fonts.ready.then(() => {
-                            scaleAllCardText();
-                            setTimeout(openCard, 800);
-                        });
-                    } else {
-                        // Fallback option for older browser architectures
-                        setTimeout(() => {
-                            scaleAllCardText();
-                            setTimeout(openCard, 400);
-                        }, 400);
-                    }
-
-                } else {
-                    lockedView.classList.remove('hidden');
-                }
-            } catch (err) {
-                console.error('Initialization Fault:', err);
-                lockedView.classList.remove('hidden');
+            if (document.fonts) {
+                document.fonts.ready.then(() => {
+                    scaleAllCardText();
+                    setTimeout(openCard, 800);
+                });
+            } else {
+                setTimeout(() => {
+                    scaleAllCardText();
+                    setTimeout(openCard, 400);
+                }, 400);
             }
         }
 
-        // Recalculate if viewport alters
         window.addEventListener('resize', scaleAllCardText);
         window.addEventListener('DOMContentLoaded', runCardEngine);
     </script>
