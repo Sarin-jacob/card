@@ -1,0 +1,26 @@
+[
+  {
+    "id": "bday-joy",
+    "coverTitle": "A Special Delivery...",
+    "coverSub": "Open for a birthday surprise ✨",
+    "coverBg": "linear-gradient(135deg, #f6d365 0%, #fda085 100%)",
+    "insideLeftTitle": "To Someone Awesome 🎈",
+    "insideLeftMessage": "May your day be filled with good vibes, great food, and even better company. Keep shining!",
+    "insideRightTitle": "Happy Birthday, Joy!",
+    "insideRightMessage": "Wishing you a brilliant year ahead filled with love, laughter, and endless coffee! You make the world a lot more interesting just by being in it.",
+    "senderName": "Sarin",
+    "accentColor": "#fda085"
+  },
+  {
+    "id": "thanks-sam",
+    "coverTitle": "Deepest Thanks",
+    "coverSub": "A small token of appreciation 🌟",
+    "coverBg": "linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%)",
+    "insideLeftTitle": "Beyond Grateful 🤝",
+    "insideLeftMessage": "Great teams are built on reliable people. Thanks for always stepping up when it matters most.",
+    "insideRightTitle": "Thank You, Sam!",
+    "insideRightMessage": "I really appreciate all your help on the project last week. You are an absolute lifesaver! We couldn't have cleared the deadline without your efforts.",
+    "senderName": "Sarin",
+    "accentColor": "#8fd3f4"
+  }
+]

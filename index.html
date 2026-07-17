@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Greeting Card</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 3D Primitives required for the folding mechanic */
+        .perspective-2000 { perspective: 2000px; }
+        .preserve-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        
+        /* Smooth page base layout normalization */
+        body { -webkit-font-smoothing: antialiased; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-4 transition-colors duration-700">
+
+    <!-- Access Denied View -->
+    <div id="locked-view" class="hidden max-w-md w-full bg-white p-8 rounded-2xl shadow-xl text-center border border-slate-100">
+        <h1 class="text-2xl font-bold text-red-500 mb-2">Card Locked</h1>
+        <p class="text-slate-500">You need a valid invitation link or cached ID parameter to view this greeting card.</p>
+    </div>
+
+    <!-- 3D Card Architecture Container -->
+    <div id="card-stage" class="hidden w-full max-w-[680px] h-[460px] perspective-2000 relative">
+        
+        <!-- Inside Right Page (Stationary Base) -->
+        <div id="inside-right" class="absolute top-0 left-1/2 w-1/2 h-full bg-white p-8 flex flex-col justify-between rounded-r-2xl border-l border-slate-100 shadow-inner select-none">
+            <div>
+                <h2 id="text-inside-right-title" class="text-2xl font-black tracking-tight text-slate-800 mb-4"></h2>
+                <p id="text-inside-right-msg" class="text-slate-600 text-sm leading-relaxed font-medium"></p>
+            </div>
+            <div class="text-right">
+                <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold">With Love,</p>
+                <p id="text-sender" class="text-lg font-bold text-slate-800"></p>
+            </div>
+        </div>
+
+        <!-- Flap Component (Swings open around the central spine) -->
+        <div id="card-flap" class="absolute top-0 left-1/2 w-1/2 h-full origin-left preserve-3d transition-transform duration-[1600ms] ease-out z-20 rounded-r-2xl shadow-lg">
+            
+            <!-- Front Cover Face -->
+            <div id="cover-front" class="absolute inset-0 backface-hidden p-8 flex flex-col justify-between rounded-r-2xl border-l border-white/10 select-none text-white">
+                <div>
+                    <span class="inline-block bg-white/20 backdrop-blur-md text-[10px] uppercase font-bold tracking-widest px-2.5 py-1 rounded-full mb-6">Personal Delivery</span>
+                    <h1 id="text-cover-title" class="text-3xl font-black tracking-tight leading-tight drop-shadow-sm"></h1>
+                </div>
+                <p id="text-cover-sub" class="text-sm font-medium text-white/90 italic drop-shadow-sm"></p>
+            </div>
+
+            <!-- Inside Left Face (Flipped upside down internally to display correctly on layout opening) -->
+            <div id="inside-left" class="absolute inset-0 backface-hidden rotate-y-180 bg-white p-8 flex flex-col justify-between rounded-l-2xl border-r border-slate-100 select-none">
+                <div>
+                    <h2 id="text-inside-left-title" class="text-xl font-bold text-slate-800 mb-3 border-b border-slate-100 pb-2"></h2>
+                    <p id="text-inside-left-msg" class="text-slate-500 text-sm leading-relaxed"></p>
+                </div>
+                <div class="w-8 h-8 rounded-full opacity-30" id="accent-dot"></div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        async function runCardEngine() {
+            const lockedView = document.getElementById('locked-view');
+            const cardStage = document.getElementById('card-stage');
+            const cardFlap = document.getElementById('card-flap');
+
+            // 1. Parameter extraction & extraction from localstorage fallback
+            const urlParams = new URLSearchParams(window.location.search);
+            let targetId = urlParams.get('id');
+            
+            if (!targetId) {
+                targetId = localStorage.getItem('unlockedCardId');
+            }
+
+            if (!targetId) {
+                lockedView.classList.remove('hidden');
+                return;
+            }
+
+            try {
+                // 2. Resource acquisition
+                const response = await fetch('cards.json');
+                if (!response.ok) throw new Error('Data mapping unavailable.');
+                
+                const cards = await response.json();
+                const activeCard = cards.find(c => c.id === targetId);
+
+                if (activeCard) {
+                    // 3. Cache valid states
+                    localStorage.setItem('unlockedCardId', activeCard.id);
+
+                    // 4. Inject configuration values into DOM target fields
+                    document.body.style.backgroundColor = `${activeCard.accentColor}15`; // Light tinted background
+                    document.getElementById('cover-front').style.background = activeCard.coverBg;
+                    document.getElementById('accent-dot').style.backgroundColor = activeCard.accentColor;
+
+                    document.getElementById('text-cover-title').innerText = activeCard.coverTitle;
+                    document.getElementById('text-cover-sub').innerText = activeCard.coverSub;
+                    document.getElementById('text-inside-left-title').innerText = activeCard.insideLeftTitle;
+                    document.getElementById('text-inside-left-msg').innerText = activeCard.insideLeftMessage;
+                    document.getElementById('text-inside-right-title').innerText = activeCard.insideRightTitle;
+                    document.getElementById('text-inside-right-msg').innerText = activeCard.insideRightMessage;
+                    document.getElementById('text-sender').innerText = activeCard.senderName;
+
+                    // 5. Unveil the stage structure
+                    cardStage.classList.remove('hidden');
+
+                    // 6. Automated opening execution sequence on every fresh load
+                    setTimeout(() => {
+                        // -172 degrees keeps a slight 3D angular edge depth visible to the user
+                        cardFlap.style.transform = 'rotateY(-172deg)';
+                    }, 500);
+
+                } else {
+                    lockedView.classList.remove('hidden');
+                }
+            } catch (err) {
+                console.error('Initialization Fault:', err);
+                lockedView.classList.remove('hidden');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', runCardEngine);
+    </script>
+</body>
+</html>
