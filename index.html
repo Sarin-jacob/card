@@ -324,14 +324,20 @@
 
             if (base64Data) {
                 activeCard = decodeBase64Card(base64Data);
-                if (activeCard) localStorage.setItem('cachedCardData', JSON.stringify(activeCard));
+                if (activeCard) {
+                    localStorage.setItem('cachedCardData', JSON.stringify(activeCard));
+                    window.history.replaceState({}, document.title, window.location.pathname);
+                }
             } else if (legacyId) {
                 try {
                     const response = await fetch('cards.json');
                     if (response.ok) {
                         const cards = await response.json();
                         activeCard = cards.find(c => c.id === legacyId);
-                        if (activeCard) localStorage.setItem('cachedCardData', JSON.stringify(activeCard));
+                        if (activeCard) {
+                            localStorage.setItem('cachedCardData', JSON.stringify(activeCard));
+                            window.history.replaceState({}, document.title, window.location.pathname);
+                        }
                     }
                 } catch(e) {}
             } else {
