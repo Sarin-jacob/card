@@ -79,7 +79,7 @@ http://localhost:8080/?create=true
 
 # 🗂️ General Greeting Presets Registry
 
-This index catalogues the **16 general preset templates** configured for the `cards.json` file. None of these configurations reference specific names, making them instantly reusable. Each template has a tailored theme accent color and background gradient.
+This index catalogues the **16 general preset templates** configured form the `cards.json` file. None of these configurations reference specific names, making them instantly reusable. Each template has a tailored theme accent color and background gradient.
 
 
 ---
